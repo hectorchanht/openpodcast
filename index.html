@@ -47,4 +47,230 @@ footer p{margin:0}footer a{color:#a8a29b}
 <footer><p>© Dawn Studio · OpenPodcast</p><p><a href="https://dawnstudio.app/">Dawn Studio</a> · <a href="#top">Back to top ↑</a></p></footer>
 </div><script>const I={"en": {"promise": "Every canon asset becomes listenable — in your native tongue. This is how crazy we podcast.", "status": "Founding — initialized, first release in preparation", "sections": "<section class=\"card\"><h2>What it is</h2><p>A standalone flagship and the school’s voice. Every canon asset becomes listenable: books (OpenBook), stories (OpenStory), cards, briefings — rendered in the listener’s native tongue and local accent, with OpenPronounce resolving polyphonic readings from human-verified data. Its asset core is the Script Ocean: every piece of content exists as a script — text, structured, labelled, timed — and scripts compound: re-voiced in every language, re-cut for OpenShort, re-taught by OpenTeacher, forever, at marginal cost approaching zero. Text is the master; voices are renderings.</p></section><section class=\"card\"><h2>END GOAL</h2><p>Free for everyone, forever as the base — the founding vow and the Abundance Loop: free out, real human curated data and K factor back. The metered layer is credits: premium voices, speed, personal shelves, creator tools. The proof already shipped on day one: five Cantonese episodes of The Secret, transcripts aligned word-for-word, approved by the founder’s ear in five seconds.</p></section><section class=\"card\"><h2>ROADMAP</h2><p>Roadmap — founding brief in preparation</p></section>"}, "zh": {"promise": "每份正典資產都變得可聽——用你嘅母語。This is how crazy we podcast.", "status": "創建中 — 已初始化，首個版本準備中", "sections": "<section class=\"card\"><h2>這是甚麼</h2><p>一個獨立 flagship，亦係學校嘅聲音。每份正典資產都變得可聽：書（OpenBook）、故事（OpenStory）、卡、簡報——以聽者嘅母語同本地口音演繹，OpenPronounce 以人手核實數據處理多音字讀音。資產核心係 Script Ocean：每份內容都以 script 形式存在——文字、結構化、已標籤、已計時——script 會複合增長：以每種語言重新配音、為 OpenShort 重新剪接、由 OpenTeacher 重新教授，永遠如此，邊際成本趨近零。文字係主體；聲音係演繹。</p></section><section class=\"card\"><h2>END GOAL 終極目標</h2><p>基礎層免費畀所有人，永遠——呢個係立派誓言同 Abundance Loop：免費向外，換回真人策展數據同 K factor。計量層係 credits：高級聲音、速度、個人書架、創作者工具。證明第一日已經出貨：《The Secret》五集廣東話節目，transcript 逐字對齊，創辦人五秒內以耳朵批准。</p></section><section class=\"card\"><h2>ROADMAP 路線圖</h2><p>路線圖 — 立派文件準備中</p></section>"}};
 document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{const l=b.dataset.lang;document.querySelectorAll('[data-lang]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.lang===l?'true':'false'));document.getElementById('promise').textContent=I[l].promise;document.getElementById('status').textContent=I[l].status;document.getElementById('sections').innerHTML=I[l].sections;document.documentElement.lang=l==='zh'?'zh-Hant':'en';}));
-</script></body></html>
+</script><!-- Dawn Analytics (PostHog, anonymous, opt-out in footer/settings) -->
+<script>
+/* Dawn Game Analytics — shared fleet module (SINGLE SOURCE, do not fork per game).
+ * Standard: ~/workspace/dawn-game-analytics-standard.md (v1)
+ * Design: hand-rolled PostHog capture-API client. No autocapture, no session
+ * recording, no person profiles, no cookies. Anonymous UUID only.
+ * If PH_KEY is empty the module is a silent no-op (games must never break
+ * because analytics is unconfigured or blocked).
+ *
+ * Usage per product (inline this file, then):
+ *   DA.init({ game: 'nighthunt', version: 'nighthunt-v6-...' });
+ *   DA.track('milestone', { milestone_id: 'first_kill' });
+ * The `game` property is the fleet-wide PRODUCT SLUG carrier (historical name,
+ * kept so games/apps/sites share one field — do not rename). Apps and sites
+ * pass type: DA.init({ game: 'openmusic', type: 'app', version: '...' });
+ * type is 'game' (default) | 'app' | 'site', emitted as `product_type`.
+ * Settings opt-out toggle must call DA.setOptOut(true/false).
+ */
+(function () {
+  'use strict';
+
+  /* ===== CONFIG — the ONLY lines that change per rollout ===== */
+  var PH_KEY = 'phc_Dn2EebGR8eVrLKfQwArtfwxE4cUKQq2NPhwMRph4LqUf'; // PostHog project API key (public client key, phc_...). Empty = inert. Filled 2026-11-30 (Default project 657661, US cloud).
+  var PH_HOST = 'https://us.i.posthog.com'; // Confirm region at key pickup: US cloud = us.i.posthog.com, EU cloud = eu.i.posthog.com.
+  /* ============================================================ */
+
+  var LS_ANON = 'dawn-anon-id';
+  var LS_OFF = 'dawn-analytics-off';
+  var LS_LAST = 'dawn-last-visit';
+
+  var state = {
+    inited: false,
+    enabled: false,
+    game: '',
+    type: 'game',
+    version: '',
+    sessionId: '',
+    startedAt: 0,
+    anonId: '',
+    isReturning: false,
+    queue: [],
+    timer: null
+  };
+
+  function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { window.localStorage.removeItem(k); } catch (e) {} }
+
+  function uuid() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+      var r = (Math.random() * 16) | 0, v = c === 'x' ? r : (r & 0x3) | 0x8;
+      return v.toString(16);
+    });
+  }
+
+  function optedOut() {
+    if (lsGet(LS_OFF) === '1') return true;
+    try { if (navigator.doNotTrack === '1' || window.doNotTrack === '1') return true; } catch (e) {}
+    return false;
+  }
+
+  function platform() {
+    var w = window.innerWidth || 0;
+    if (w <= 640) return 'mobile';
+    if (w <= 1024) return 'tablet';
+    return 'desktop';
+  }
+
+  function bucket(sec) {
+    if (sec < 60) return '<60';
+    if (sec < 300) return '60-300';
+    if (sec < 900) return '300-900';
+    return '>900';
+  }
+
+  function baseProps() {
+    return {
+      game: state.game,
+      product_type: state.type,
+      game_version: state.version,
+      lang: (document.documentElement && document.documentElement.lang) || '',
+      session_id: state.sessionId,
+      is_returning: state.isReturning,
+      platform: platform(),
+      $lib: 'dawn-analytics',
+      $lib_version: '1.1.0'
+    };
+  }
+
+  function send(events) {
+    if (!events.length) return;
+    var payload = JSON.stringify({
+      api_key: PH_KEY,
+      batch: events.map(function (e) {
+        return {
+          event: e.event,
+          distinct_id: state.anonId,
+          properties: e.properties,
+          timestamp: e.timestamp
+        };
+      })
+    });
+    var url = PH_HOST + '/batch/';
+    try {
+      if (navigator.sendBeacon) {
+        var blob = new Blob([payload], { type: 'application/json' });
+        if (navigator.sendBeacon(url, blob)) return;
+      }
+    } catch (e) {}
+    try {
+      fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true }).catch(function () {});
+    } catch (e) {}
+  }
+
+  function flush() {
+    if (!state.enabled || !state.queue.length) return;
+    var evts = state.queue.slice();
+    state.queue.length = 0;
+    send(evts);
+  }
+
+  function track(event, props) {
+    if (!state.inited) return;
+    if (optedOut()) { state.enabled = false; return; }
+    if (!state.enabled) return;
+    var p = baseProps();
+    if (props) for (var k in props) if (Object.prototype.hasOwnProperty.call(props, k)) p[k] = props[k];
+    state.queue.push({ event: event, properties: p, timestamp: new Date().toISOString() });
+    if (state.queue.length >= 10) flush();
+  }
+
+  function init(opts) {
+    if (state.inited) return;
+    state.inited = true;
+    opts = opts || {};
+    state.game = opts.game || '';
+    state.type = opts.type || 'game';
+    state.version = opts.version || '';
+    if (!PH_KEY) return; // inert until key is configured
+    if (optedOut()) return;
+
+    var prev = lsGet(LS_ANON);
+    state.isReturning = !!prev;
+    state.anonId = prev || uuid();
+    if (!prev) lsSet(LS_ANON, state.anonId);
+
+    var last = parseInt(lsGet(LS_LAST) || '0', 10);
+    var now = Date.now();
+    lsSet(LS_LAST, String(now));
+
+    state.sessionId = uuid();
+    state.startedAt = now;
+    state.enabled = true;
+
+    track('session_start', {});
+    if (state.isReturning && last) {
+      var days = Math.floor((now - last) / 86400000);
+      track('return_visit', { days_since_last: days });
+    }
+
+    state.timer = setInterval(flush, 5000);
+
+    function endSession() {
+      if (!state.enabled) return;
+      state.enabled = false;
+      var dur = Math.round((Date.now() - state.startedAt) / 1000);
+      var p = baseProps();
+      p.duration_bucket = bucket(dur);
+      state.queue.push({ event: 'session_end', properties: p, timestamp: new Date().toISOString() });
+      flush();
+    }
+    window.addEventListener('pagehide', endSession);
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden') flush();
+    });
+  }
+
+  function setOptOut(off) {
+    if (off) {
+      track('analytics_optout', {}); // last event before shutdown, if enabled
+      flush();
+      state.enabled = false;
+      lsSet(LS_OFF, '1');
+      lsDel(LS_ANON);
+      if (state.timer) clearInterval(state.timer);
+    } else {
+      lsDel(LS_OFF);
+      // Takes effect next session start (init already ran); flag for games to re-init on reload.
+    }
+  }
+
+  window.DA = {
+    init: init,
+    track: track,
+    setOptOut: setOptOut,
+    flush: flush,
+    _state: state // exposed for probes/tests only
+  };
+})();
+
+/* Dawn Analytics — landing/site minimal set: pageview + cta_click + outbound */
+(function () {
+  if (!window.DA) return;
+  DA.init({ game: 'openpodcast', type: 'site', version: 'analytics-v1' });
+  DA.track('pageview', { page: location.pathname });
+  document.addEventListener('click', function (ev) {
+    var el = ev.target;
+    while (el && el !== document) {
+      if (el.getAttribute && el.getAttribute('data-cta')) {
+        DA.track('cta_click', { cta_id: el.getAttribute('data-cta') });
+        break;
+      }
+      el = el.parentNode;
+    }
+    var a = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
+    if (a) {
+      try {
+        var u = new URL(a.href, location.href);
+        if (u.host && u.host !== location.host) DA.track('outbound', { dest: u.host });
+      } catch (e) {}
+    }
+  }, true);
+})();
+</script>
+
+</body></html>
