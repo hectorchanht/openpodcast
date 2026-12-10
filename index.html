@@ -22,9 +22,6 @@
 body{margin:0;background:#0a0a0b;color:#f5f2ee;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","Noto Sans CJK TC",sans-serif;line-height:1.55}
 .wrap{max-width:720px;margin:0 auto;padding:0 20px;min-width:0}
 a{color:#ff8a3d;overflow-wrap:anywhere}
-header.utility{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:18px;border-bottom:1px solid #26262b}
-.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:inherit;font-weight:700;min-width:0}
-.brand img{width:40px;height:40px;flex:0 0 auto}
 .lang-switch{display:inline-flex;padding:3px;border:1px solid #26262b;border-radius:999px;background:#131315;flex:0 0 auto}
 .lang-switch button{min-width:48px;min-height:34px;padding:5px 12px;border:0;border-radius:999px;background:transparent;color:#a8a29b;cursor:pointer;font-weight:600}
 .lang-switch button[aria-pressed="true"]{background:#f5f2ee;color:#0a0a0b}
@@ -35,16 +32,53 @@ header.utility{min-height:64px;display:flex;align-items:center;justify-content:s
 .card h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.14em;color:#a8a29b;margin:0 0 12px}
 .card p,.card li{overflow-wrap:break-word}.card ul{margin:0;padding-left:1.2em}.card li{margin:.45em 0}
 .status{border-color:#3d2c1c}.status strong{color:#ff8a3d}
-footer{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:26px 0 34px;border-top:1px solid #26262b;color:#a8a29b;font-size:.875rem;margin-top:18px;flex-wrap:wrap}
-footer p{margin:0}footer a{color:#a8a29b}
-@media(max-width:640px){.card{padding:18px}header.utility{min-height:56px}footer{flex-direction:column;align-items:flex-start}}</style>  <link rel="canonical" href="https://openpodcast.dawnstudio.app/">
+@media(max-width:640px){.card{padding:18px}}</style>  <link rel="canonical" href="https://openpodcast.dawnstudio.app/">
+<!--dawn-chrome:style-->
+<style data-dawn-chrome="style" data-v="1">
+header.dawn-header[data-dawn-chrome],footer.dawn-footer[data-dawn-chrome]{box-sizing:border-box;display:block;position:relative;width:100%;max-width:none;min-height:0;margin:0;padding:14px var(--dawn-pad,20px);background:var(--dawn-bg,transparent);color:inherit;font:inherit;border:0;flex:none}
+header.dawn-header[data-dawn-chrome]{margin-bottom:var(--dawn-gap,0);border-bottom:1px solid var(--dawn-line,color-mix(in srgb,currentColor 14%,transparent))}
+header.dawn-header--fixed[data-dawn-chrome]{position:fixed;top:0;left:0;right:0;z-index:50;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+header.dawn-header--sticky[data-dawn-chrome]{position:sticky;top:0;z-index:50;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.dawn-header__inner,.dawn-footer__inner{max-width:var(--dawn-max,1080px);margin:0 auto}
+.dawn-header__inner{display:flex;align-items:center;flex-wrap:wrap;gap:10px 22px;min-height:44px}
+.dawn-header[data-dawn-chrome] .dawn-header__brand{display:inline-flex;align-items:center;gap:10px;margin-right:auto;color:inherit;font-weight:800;letter-spacing:.02em;text-decoration:none;white-space:nowrap}
+.dawn-header__brand img{width:32px;height:32px;border-radius:8px;flex:none}
+.dawn-header__nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;padding:0}
+.dawn-header[data-dawn-chrome] .dawn-header__nav a{color:inherit;opacity:.75;font-weight:600;text-decoration:none;white-space:nowrap}
+.dawn-header[data-dawn-chrome] .dawn-header__nav a:hover,.dawn-header[data-dawn-chrome] .dawn-header__nav a:focus-visible{opacity:1;color:var(--dawn-accent,inherit)}
+.dawn-header__actions{display:flex;align-items:center;gap:8px}
+@media (max-width:640px){.dawn-header__nav{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}}
+footer.dawn-footer[data-dawn-chrome]{margin-top:48px;padding-top:26px;padding-bottom:40px;border-top:1px solid var(--dawn-line,color-mix(in srgb,currentColor 14%,transparent));font-size:.875rem;line-height:1.6}
+.dawn-footer__inner{display:flex;flex-direction:column;gap:10px}
+.dawn-footer[data-dawn-chrome] p{margin:0;color:inherit}
+.dawn-footer__links,.dawn-footer__fleet{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0;padding:0}
+.dawn-footer[data-dawn-chrome] a{color:inherit;opacity:.75;text-decoration:none}
+.dawn-footer[data-dawn-chrome] a:hover,.dawn-footer[data-dawn-chrome] a:focus-visible{opacity:1;color:var(--dawn-accent,inherit)}
+.dawn-footer[data-dawn-chrome] .dawn-footer__fleet a:first-child{font-weight:700;opacity:.9}
+.dawn-footer[data-dawn-chrome] .dawn-footer__legal{opacity:.6}
+</style>
+<!--/dawn-chrome:style-->
 </head><body><div class="wrap" id="top">
-<header class="utility"><a class="brand" href="#top"><img src="/icon-192.png" alt="OpenPodcast logo" width="40" height="40"><span>OpenPodcast</span></a>
-<div class="lang-switch" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="zh" aria-pressed="false">繁中</button></div></header>
+<!--dawn-chrome:header-->
+<header class="dawn-header" data-dawn-chrome="header" style="--dawn-max:720px;--dawn-pad:0">
+  <div class="dawn-header__inner">
+    <a class="dawn-header__brand" href="/" aria-label="OpenPodcast home"><img src="/icon-192.png" alt="" width="32" height="32"><span>OpenPodcast</span></a>
+    <div class="dawn-header__actions"><div class="lang-switch" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="zh" aria-pressed="false">繁中</button></div></div>
+  </div>
+</header>
+<!--/dawn-chrome:header-->
 <div class="hero"><img class="mark" src="/icon-192.png" alt="OpenPodcast mark"><h1>OpenPodcast</h1><p class="promise" id="promise">Every canon asset becomes listenable — in your native tongue. This is how crazy we podcast.</p></div>
 <section class="card status"><h2>Status</h2><p><strong id="status">Founding — initialized, first release in preparation</strong></p></section>
 <div id="sections"><section class="card"><h2>What it is</h2><p>A standalone flagship and the school’s voice. Every canon asset becomes listenable: books (OpenBook), stories (OpenStory), cards, briefings — rendered in the listener’s native tongue and local accent, with OpenPronounce resolving polyphonic readings from human-verified data. Its asset core is the Script Ocean: every piece of content exists as a script — text, structured, labelled, timed — and scripts compound: re-voiced in every language, re-cut for OpenShort, re-taught by OpenTeacher, forever, at marginal cost approaching zero. Text is the master; voices are renderings.</p></section><section class="card"><h2>END GOAL</h2><p>Free for everyone, forever as the base — the founding vow and the Abundance Loop: free out, real human curated data and K factor back. The metered layer is credits: premium voices, speed, personal shelves, creator tools. The proof already shipped on day one: five Cantonese episodes of The Secret, transcripts aligned word-for-word, approved by the founder’s ear in five seconds.</p></section><section class="card"><h2>ROADMAP</h2><p>Roadmap — founding brief in preparation</p></section></div>
-<footer><p>© Dawn Studio · OpenPodcast</p><p><a href="https://dawnstudio.app/">Dawn Studio</a> · <a href="#top">Back to top ↑</a></p></footer>
+<!--dawn-chrome:footer-->
+<footer class="dawn-footer" data-dawn-chrome="footer" style="--dawn-max:720px;--dawn-pad:0">
+  <div class="dawn-footer__inner">
+    <p class="dawn-footer__product"><strong>OpenPodcast</strong> · a Dawn Studio product</p>
+    <nav class="dawn-footer__fleet" aria-label="Dawn Studio"><a href="https://dawnstudio.app/">Dawn Studio</a><a href="https://dawnstudio.app/apps">Apps</a><a href="https://dawnstudio.app/games">Games</a><a href="https://dawnstudio.app/open">Open Series</a><a href="https://dawnstudio.app/blog">Blog</a><a href="https://dawnstudio.app/changelog">Changelog</a><a href="https://dawnstudio.app/privacy">Privacy</a></nav>
+    <p class="dawn-footer__legal">© 2026 Dawn Studio · Built in the open by one human + AI</p>
+  </div>
+</footer>
+<!--/dawn-chrome:footer-->
 </div><script>const I={"en": {"promise": "Every canon asset becomes listenable — in your native tongue. This is how crazy we podcast.", "status": "Founding — initialized, first release in preparation", "sections": "<section class=\"card\"><h2>What it is</h2><p>A standalone flagship and the school’s voice. Every canon asset becomes listenable: books (OpenBook), stories (OpenStory), cards, briefings — rendered in the listener’s native tongue and local accent, with OpenPronounce resolving polyphonic readings from human-verified data. Its asset core is the Script Ocean: every piece of content exists as a script — text, structured, labelled, timed — and scripts compound: re-voiced in every language, re-cut for OpenShort, re-taught by OpenTeacher, forever, at marginal cost approaching zero. Text is the master; voices are renderings.</p></section><section class=\"card\"><h2>END GOAL</h2><p>Free for everyone, forever as the base — the founding vow and the Abundance Loop: free out, real human curated data and K factor back. The metered layer is credits: premium voices, speed, personal shelves, creator tools. The proof already shipped on day one: five Cantonese episodes of The Secret, transcripts aligned word-for-word, approved by the founder’s ear in five seconds.</p></section><section class=\"card\"><h2>ROADMAP</h2><p>Roadmap — founding brief in preparation</p></section>"}, "zh": {"promise": "每份正典資產都變得可聽——用你嘅母語。This is how crazy we podcast.", "status": "創建中 — 已初始化，首個版本準備中", "sections": "<section class=\"card\"><h2>這是甚麼</h2><p>一個獨立 flagship，亦係學校嘅聲音。每份正典資產都變得可聽：書（OpenBook）、故事（OpenStory）、卡、簡報——以聽者嘅母語同本地口音演繹，OpenPronounce 以人手核實數據處理多音字讀音。資產核心係 Script Ocean：每份內容都以 script 形式存在——文字、結構化、已標籤、已計時——script 會複合增長：以每種語言重新配音、為 OpenShort 重新剪接、由 OpenTeacher 重新教授，永遠如此，邊際成本趨近零。文字係主體；聲音係演繹。</p></section><section class=\"card\"><h2>END GOAL 終極目標</h2><p>基礎層免費畀所有人，永遠——呢個係立派誓言同 Abundance Loop：免費向外，換回真人策展數據同 K factor。計量層係 credits：高級聲音、速度、個人書架、創作者工具。證明第一日已經出貨：《The Secret》五集廣東話節目，transcript 逐字對齊，創辦人五秒內以耳朵批准。</p></section><section class=\"card\"><h2>ROADMAP 路線圖</h2><p>路線圖 — 立派文件準備中</p></section>"}};
 document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{const l=b.dataset.lang;document.querySelectorAll('[data-lang]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.lang===l?'true':'false'));document.getElementById('promise').textContent=I[l].promise;document.getElementById('status').textContent=I[l].status;document.getElementById('sections').innerHTML=I[l].sections;document.documentElement.lang=l==='zh'?'zh-Hant':'en';}));
 </script><!-- Dawn Analytics (PostHog, anonymous, opt-out in footer/settings) -->
