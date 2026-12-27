@@ -1,5 +1,7 @@
 # OpenPodcast
 
-OpenPodcast — a Dawn Studio project, founded 2026-11-21. Live at https://openpodcast.dawnstudio.app/
+**[繁體中文](README.md) | [English](README.en.md)**
 
-Status: Founding — initialized, first release in preparation.
+OpenPodcast 是 Dawn Studio 項目，創立於 2026-11-21。網站：https://openpodcast.dawnstudio.app/
+
+狀態：創始階段 — 已初始化，首個版本準備中。
