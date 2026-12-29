@@ -46,25 +46,25 @@ test('the toggle swaps the copy, aria-pressed and the document language', () => 
   }
 });
 
-function browser({ storage = {}, dnt = null, beacon = true, storageThrows = false } = {}) {
+function browser({ storage = {}, dnt = null, beacon = true, storageThrows = false, width = 390, query = '', noUuid = false } = {}) {
   const on = {}, sent = [], fetched = [], ticks = [];
   const listen = (type, f) => { (on[type] ||= []).push(f); };
   const guard = (f) => (...a) => { if (storageThrows) throw new Error('blocked'); return f(...a); };
   const document = { documentElement: { lang: 'en' }, visibilityState: 'visible', addEventListener: listen };
   const g = {
     document, URL, console,
-    location: { pathname: '/', href: 'https://openpodcast.dawnstudio.app/', host: 'openpodcast.dawnstudio.app' },
+    location: { pathname: '/', search: query, href: 'https://openpodcast.dawnstudio.app/' + query, host: 'openpodcast.dawnstudio.app' },
     navigator: { doNotTrack: dnt, sendBeacon: (_, b) => { if (beacon) sent.push(JSON.parse(b.text)); return beacon; } },
     localStorage: {
       getItem: guard((k) => storage[k] ?? null),
       setItem: guard((k, v) => { storage[k] = v; }),
       removeItem: guard((k) => { delete storage[k]; }),
     },
-    crypto: { randomUUID: () => 'uuid-1' },
+    crypto: noUuid ? {} : { randomUUID: () => 'uuid-1' },
     Blob: class { constructor(parts) { this.text = parts.join(''); } },
     fetch: async (url, o) => { fetched.push({ url, body: JSON.parse(o.body) }); },
     setInterval: (f) => ticks.push(f), clearInterval: () => {},
-    innerWidth: 390, addEventListener: listen,
+    innerWidth: width, addEventListener: listen,
   };
   g.window = g;
   vm.runInNewContext(analyticsSrc, g);
@@ -144,6 +144,58 @@ test('hiding the tab flushes the queue', () => {
   b.g.document.visibilityState = 'hidden';
   b.fire('visibilitychange');
   assert.deepEqual(b.names(), ['session_start', 'pageview']);
+});
+
+test('a click inside a data-cta element is tracked once, with its id', () => {
+  const b = browser();
+  const cta = { getAttribute: (k) => (k === 'data-cta' ? 'listen' : null), parentNode: b.g.document };
+  b.fire('click', { target: { getAttribute: () => null, parentNode: cta, closest: () => null } });
+  b.tick();
+  const hits = b.sent[0].batch.filter((e) => e.event === 'cta_click');
+  assert.deepEqual(hits.map((e) => e.properties.cta_id), ['listen']);
+});
+
+test('the page query string and the path of an outbound link never leave the browser', () => {
+  const b = browser({ query: '?email=secret-query' });
+  b.fire('click', { target: { getAttribute: () => null, parentNode: null, closest: () => ({ href: 'https://dawnstudio.app/secret-path' }) } });
+  b.tick();
+  assert.deepEqual(b.names(), ['session_start', 'pageview', 'outbound']);
+  assert.doesNotMatch(JSON.stringify(b.sent), /secret/);
+});
+
+test('ten queued events are sent at once, without waiting for the timer, and only once', () => {
+  const b = browser();
+  for (let i = 0; i < 7; i++) b.g.DA.track('x');
+  assert.equal(b.sent.length, 0);
+  b.g.DA.track('x');
+  assert.equal(b.names().length, 10);
+  b.tick();
+  assert.equal(b.names().length, 10);
+});
+
+test('setOptOut(false) clears the stored flag, so the next visit is counted again', () => {
+  const storage = { 'dawn-analytics-off': '1' };
+  const off = browser({ storage });
+  off.g.DA.setOptOut(false);
+  off.tick();
+  assert.deepEqual(off.names(), []);
+  const next = browser({ storage });
+  next.tick();
+  assert.deepEqual(next.names(), ['session_start', 'pageview']);
+});
+
+test('platform follows the window width', () => {
+  for (const [width, platform] of [[640, 'mobile'], [641, 'tablet'], [1024, 'tablet'], [1025, 'desktop']]) {
+    const b = browser({ width });
+    b.tick();
+    assert.equal(b.sent[0].batch[0].properties.platform, platform, String(width));
+  }
+});
+
+test('without crypto.randomUUID the anonymous id is still a random v4 uuid', () => {
+  const ids = [0, 1].map(() => { const b = browser({ noUuid: true }); b.tick(); return b.sent[0].batch[0].distinct_id; });
+  for (const id of ids) assert.match(id, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+  assert.notEqual(ids[0], ids[1]);
 });
 
 // KNOWN BUG, not fixed here: endSession() sets state.enabled = false and then calls flush(), which
