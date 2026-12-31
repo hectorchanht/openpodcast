@@ -1,6 +1,6 @@
 {
   "host": "openpodcast.dawnstudio.app",
   "functions": [],
-  "private": [],
+  "private": ["episodes/"],
   "public": {}
 }

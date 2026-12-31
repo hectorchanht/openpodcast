@@ -4,4 +4,4 @@
 
 OpenPodcast 是 Dawn Studio 項目，創立於 2026-11-21。網站：https://openpodcast.dawnstudio.app/
 
-狀態：創始階段 — 已初始化，首個版本準備中。
+狀態：《秘密》第 6 至 10 集：五集稿已經出街，可以睇；廣東話錄音未做。

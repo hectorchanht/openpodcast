@@ -31,7 +31,7 @@ test('canonical, og:url, sitemap and robots all name the host the site is publis
   const canonical = tags(markup, 'link').filter((l) => l.rel === 'canonical').map((l) => l.href);
   assert.deepEqual(canonical, [HOME]);
   assert.equal(meta('og:url'), HOME);
-  assert.deepEqual([...read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]), [HOME]);
+  assert.deepEqual([...read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]), [HOME, `${HOME}the-secret`]);
   assert.match(read('robots.txt'), new RegExp(`^Sitemap: ${HOME}sitemap\\.xml$`, 'm'));
 });
 

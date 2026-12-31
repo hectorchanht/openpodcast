@@ -4,4 +4,4 @@
 
 OpenPodcast — a Dawn Studio project, founded 2026-11-21. Live at https://openpodcast.dawnstudio.app/
 
-Status: Founding — initialized, first release in preparation.
+Status: The Secret, episodes 6–10: all five scripts are out to read; the Cantonese recordings are not made yet.

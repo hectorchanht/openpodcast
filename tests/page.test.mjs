@@ -29,20 +29,20 @@ test('first paint equals the EN copy, so EN -> 繁中 -> EN returns the same pag
   assert.ok(html.includes(`<div id="sections">${copy.en.sections}</div>`));
 });
 
-test('the toggle swaps the copy, aria-pressed and the document language', () => {
-  const button = (lang) => ({ dataset: { lang }, attrs: {}, addEventListener(_, f) { this.click = f; }, setAttribute(k, v) { this.attrs[k] = v; } });
-  const en = button('en'), zh = button('zh');
-  const els = { promise: {}, status: {}, sections: {} };
-  const document = { querySelectorAll: () => [en, zh], getElementById: (id) => els[id], documentElement: { lang: 'en' } };
-  vm.runInNewContext(toggleSrc, { document });
-  for (const [btn, other, lang, l] of [[zh, en, 'zh-Hant', 'zh'], [en, zh, 'en', 'en']]) {
-    btn.click();
-    assert.equal(els.promise.textContent, copy[l].promise);
-    assert.equal(els.status.textContent, copy[l].status);
+test('choosing a language swaps the copy, on the real lang.js', () => {
+  const langSrc = fs.readFileSync(new URL('../lang.js', import.meta.url), 'utf8');
+  for (const [search, stored, lang, l] of [['', null, 'en', 'en'], ['', 'zh', 'zh-Hant', 'zh'], ['?lang=en', 'zh', 'en', 'en'], ['?lang=zh', null, 'zh-Hant', 'zh']]) {
+    const els = { promise: {}, status: {}, listen: {}, sections: {} };
+    const w = {
+      document: { querySelectorAll: () => [], getElementById: (id) => els[id], documentElement: {} },
+      location: { search, href: 'https://openpodcast.dawnstudio.app/' + search }, localStorage: { getItem: () => stored, setItem() {} }, URL, URLSearchParams,
+    };
+    w.window = w;
+    vm.runInNewContext(langSrc, w);
+    vm.runInNewContext(toggleSrc, w);
+    for (const id of ['promise', 'status', 'listen']) assert.equal(els[id].textContent, copy[l][id]);
     assert.equal(els.sections.innerHTML, copy[l].sections);
-    assert.equal(btn.attrs['aria-pressed'], 'true');
-    assert.equal(other.attrs['aria-pressed'], 'false');
-    assert.equal(document.documentElement.lang, lang);
+    assert.equal(w.document.documentElement.lang, lang);
   }
 });
 

@@ -12,9 +12,13 @@
     "/favicon.ico",
     "/favicon.svg",
     "/icon-192.png",
+    "/lang.js",
+    "/og-the-secret.png",
     "/og.png",
+    "/player.js",
     "/robots.txt",
     "/site.webmanifest",
-    "/sitemap.xml"
+    "/sitemap.xml",
+    "/the-secret"
   ]
 }
