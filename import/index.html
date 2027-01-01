@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>OpenBook 每日一書</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #faf7f1;
+        --surface: #ffffff;
+        --surface-2: #f3ecdf;
+        --ink: #241a12;
+        --ink-soft: #5c4c3a;
+        --line: #e2d7c3;
+        --burgundy: #7c2230;
+        --burgundy-deep: #5d1622;
+        --gold: #b8862e;
+        --gold-bright: #d9a441;
+        --gold-soft: #f0dfba;
+        --good: #2e6b46;
+        --warn: #a03a2a;
+        --player-bg: #2a1418;
+        --player-ink: #f7ecd9;
+        --player-soft: #cdb894;
+        --radius: 14px;
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #17110d;
+          --surface: #221a14;
+          --surface-2: #2b2019;
+          --ink: #f2e8d8;
+          --ink-soft: #c4b096;
+          --line: #40342a;
+          --burgundy: #c05a6b;
+          --burgundy-deep: #e08a97;
+          --gold: #d9a441;
+          --gold-bright: #eabc63;
+          --gold-soft: #4a3a1e;
+          --good: #7cc79b;
+          --warn: #e08a75;
+          --player-bg: #0f0a08;
+          --player-ink: #f7ecd9;
+          --player-soft: #b39d78;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Noto Sans TC", system-ui, sans-serif;
+        font-size: 17px;
+        line-height: 1.75;
+        -webkit-font-smoothing: antialiased;
+      }
+      .serif { font-family: "Noto Serif TC", serif; }
+      main { max-width: 1060px; margin: 0 auto; padding: 0 20px 96px; }
+      button { font-family: inherit; cursor: pointer; }
+      button, [role="button"], summary { min-height: 2.25rem; }
+
+      /* ---------- top strip ---------- */
+      .dateline {
+        display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center;
+        padding: 18px 2px 0; font-size: 0.9rem; color: var(--ink-soft);
+      }
+      .dateline .day-badge {
+        background: var(--burgundy); color: #fff; font-weight: 700;
+        padding: 2px 12px; border-radius: 999px; font-size: 0.82rem; letter-spacing: 0.04em;
+      }
+      @media (prefers-color-scheme: dark) { .dateline .day-badge { color: #1d0d10; background: var(--gold-bright); } }
+
+      /* ---------- hero ---------- */
+      .hero {
+        display: grid; grid-template-columns: 300px 1fr; gap: 36px;
+        padding: 26px 0 8px; align-items: start;
+      }
+      .cover-wrap { position: relative; }
+      .cover-wrap img {
+        width: 100%; height: auto; display: block; border-radius: 6px 14px 14px 6px;
+        box-shadow: 0 18px 40px rgba(36, 20, 8, 0.35), -6px 0 0 var(--burgundy-deep);
+      }
+      .cover-note { font-size: 0.78rem; color: var(--ink-soft); margin-top: 10px; text-align: center; }
+      .kicker { color: var(--gold); font-weight: 700; letter-spacing: 0.14em; font-size: 0.85rem; margin: 6px 0 4px; }
+      h1.book-title { font-family: "Noto Serif TC", serif; font-weight: 900; font-size: clamp(2.6rem, 7vw, 4.2rem); line-height: 1.1; margin: 0; }
+      .book-en { font-family: "Noto Serif TC", serif; font-size: clamp(1.15rem, 3vw, 1.6rem); color: var(--burgundy); font-weight: 700; margin-top: 6px; }
+      .book-meta { color: var(--ink-soft); margin: 10px 0 0; font-size: 0.98rem; }
+      .hook { font-size: 1.13rem; margin: 18px 0 0; max-width: 34em; }
+      .hook strong { color: var(--burgundy); }
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+      .chip {
+        border: 1px solid var(--line); background: var(--surface); border-radius: 999px;
+        padding: 5px 14px; font-size: 0.88rem; color: var(--ink-soft);
+      }
+      .chip b { color: var(--ink); }
+      .chip.yt-chip { border-color: #e8b4b8; background: #fdf0f0; color: #7c2230; }
+      .chip.yt-chip b { color: #c81e1e; }
+      @media (prefers-color-scheme: dark) { .chip.yt-chip { background: #3a1a1e; border-color: #6b2a32; color: #f2c4c9; } .chip.yt-chip b { color: #ff8a8a; } }
+
+      /* ---------- YouTube ---------- */
+      .yt-card {
+        margin-top: 28px; background: var(--surface); border: 1px solid var(--line);
+        border-top: 4px solid #c81e1e; border-radius: var(--radius); padding: 22px 24px 20px;
+      }
+      .yt-status { display: inline-flex; align-items: center; gap: 7px; background: #c81e1e; color: #fff; font-weight: 700; font-size: 0.84rem; letter-spacing: 0.02em; padding: 4px 12px; border-radius: 999px; }
+      .yt-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #fff; flex: none; }
+      .yt-card h2 { font-family: "Noto Serif TC", serif; font-size: 1.45rem; margin: 14px 0 6px; line-height: 1.35; }
+      .yt-card h2 .yt-title-en { display: block; font-size: 0.98rem; color: var(--ink-soft); font-family: "Noto Sans TC", sans-serif; font-weight: 500; margin-top: 4px; }
+      .yt-card p { margin: 0; color: var(--ink-soft); max-width: 46em; }
+      .yt-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+      .yt-btn {
+        display: inline-flex; align-items: center; gap: 9px; text-decoration: none; font-weight: 700;
+        border-radius: 999px; padding: 11px 20px; font-size: 0.98rem; line-height: 1.3; min-height: 2.75rem;
+      }
+      .yt-btn svg { width: 20px; height: 20px; flex: none; }
+      .yt-btn-primary { background: #c81e1e; color: #fff; box-shadow: 0 8px 20px rgba(200, 30, 30, 0.28); }
+      .yt-btn-primary svg { fill: #fff; }
+      .yt-btn-primary:hover { background: #a81616; }
+      .yt-btn-secondary { background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); }
+      .yt-btn-secondary svg { fill: #c81e1e; }
+      .yt-btn-secondary:hover { border-color: var(--gold); }
+      .yt-meta { margin-top: 14px !important; font-size: 0.88rem; }
+      .yt-meta a { color: var(--burgundy); font-weight: 700; }
+
+      /* ---------- player ---------- */
+      .player {
+        margin-top: 34px; background: var(--player-bg); color: var(--player-ink);
+        border-radius: 20px; padding: 26px 26px 20px;
+        box-shadow: 0 16px 44px rgba(20, 8, 4, 0.35);
+      }
+      .player-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+      .player-head h2 { font-family: "Noto Serif TC", serif; font-size: 1.35rem; margin: 0; font-weight: 700; }
+      .player-head .voice-note { color: var(--player-soft); font-size: 0.85rem; }
+      .now { margin-top: 16px; font-size: 0.92rem; color: var(--player-soft); }
+      .now b { color: var(--gold-bright); font-size: 1.02rem; }
+      .progress-row { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+      .time { font-variant-numeric: tabular-nums; font-size: 0.85rem; color: var(--player-soft); min-width: 42px; }
+      .time.right { text-align: right; }
+      .seek {
+        flex: 1; appearance: none; -webkit-appearance: none; height: 36px; background: transparent; cursor: pointer;
+      }
+      .seek::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--gold-bright) var(--fill, 0%), #574433 var(--fill, 0%)); }
+      .seek::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--gold-bright); margin-top: -6px; border: 2px solid #fff3d6; }
+      .seek::-moz-range-track { height: 6px; border-radius: 3px; background: #574433; }
+      .seek::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--gold-bright); }
+      .seek::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--gold-bright); border: 2px solid #fff3d6; }
+      .controls { display: flex; align-items: center; gap: 10px; margin-top: 6px; flex-wrap: wrap; }
+      .btn-play {
+        width: 62px; height: 62px; border-radius: 50%; border: none;
+        background: var(--gold-bright); color: #2a1602; display: grid; place-items: center;
+        box-shadow: 0 6px 18px rgba(217, 164, 65, 0.45);
+      }
+      .btn-play svg { width: 26px; height: 26px; fill: currentColor; }
+      .btn-skip {
+        width: 46px; height: 46px; border-radius: 50%; border: 1px solid #574433;
+        background: transparent; color: var(--player-ink); display: grid; place-items: center;
+      }
+      .btn-skip svg { width: 20px; height: 20px; fill: currentColor; }
+      .btn-speed {
+        margin-left: auto; border: 1px solid #574433; background: transparent; color: var(--player-ink);
+        border-radius: 999px; padding: 6px 16px; font-size: 0.92rem; font-weight: 700; min-height: 2.4rem;
+      }
+      .chapters { list-style: none; margin: 20px 0 4px; padding: 0; border-top: 1px solid #453322; }
+      .chapters li { border-bottom: 1px solid #453322; }
+      .ch-btn {
+        width: 100%; display: flex; align-items: center; gap: 14px; text-align: left;
+        background: none; border: none; color: var(--player-ink); padding: 13px 6px; min-height: 3.2rem;
+      }
+      .ch-num {
+        font-family: "Noto Serif TC", serif; color: var(--gold-bright); font-weight: 700;
+        min-width: 1.6em; font-size: 1.05rem;
+      }
+      .ch-title { flex: 1; font-size: 1rem; }
+      .ch-dur { color: var(--player-soft); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+      .ch-state { width: 22px; height: 22px; flex: none; display: grid; place-items: center; }
+      .ch-state svg { width: 16px; height: 16px; fill: var(--gold-bright); }
+      li.active .ch-title { color: var(--gold-bright); font-weight: 700; }
+
+      /* ---------- sections ---------- */
+      section.block { margin-top: 58px; }
+      .sec-head { display: flex; align-items: baseline; gap: 14px; border-bottom: 2px solid var(--ink); padding-bottom: 10px; }
+      .sec-head h2 { font-family: "Noto Serif TC", serif; font-size: 1.7rem; margin: 0; font-weight: 900; }
+      .sec-head .en { color: var(--gold); font-weight: 700; letter-spacing: 0.1em; font-size: 0.8rem; }
+      .sec-intro { color: var(--ink-soft); margin: 14px 0 0; max-width: 46em; }
+
+      .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 22px; }
+      .step {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 20px 20px 16px;
+      }
+      .step .n { font-family: "Noto Serif TC", serif; font-size: 2rem; font-weight: 900; color: var(--gold); line-height: 1; }
+      .step h3 { margin: 8px 0 4px; font-size: 1.12rem; }
+      .step h3 .en { color: var(--burgundy); font-size: 0.85rem; font-weight: 700; margin-left: 6px; }
+      .step p { margin: 0; color: var(--ink-soft); font-size: 0.95rem; }
+
+      .domains { margin-top: 22px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+      .domains table { width: 100%; border-collapse: collapse; }
+      .domains th, .domains td { padding: 13px 18px; text-align: left; vertical-align: top; }
+      .domains th { font-family: "Noto Serif TC", serif; width: 7.5em; border-bottom: 1px solid var(--line); font-size: 1.02rem; }
+      .domains td { border-bottom: 1px solid var(--line); color: var(--ink-soft); }
+      .domains tr:last-child th, .domains tr:last-child td { border-bottom: none; }
+      .formula {
+        margin-top: 18px; text-align: center; font-family: "Noto Serif TC", serif;
+        font-size: clamp(1.05rem, 3.4vw, 1.35rem); font-weight: 700;
+        background: var(--surface-2); border-radius: var(--radius); padding: 18px 14px;
+      }
+      .formula .arrow { color: var(--gold); padding: 0 4px; }
+
+      .two-layer { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 22px; }
+      .layer { border-radius: var(--radius); padding: 22px 22px 10px; border: 1px solid var(--line); background: var(--surface); }
+      .layer h3 { margin: 0 0 6px; font-size: 1.15rem; font-family: "Noto Serif TC", serif; }
+      .layer.good h3 { color: var(--good); }
+      .layer.warn h3 { color: var(--warn); }
+      .layer ul { margin: 8px 0 12px; padding-left: 1.25em; }
+      .layer li { margin-bottom: 12px; }
+      .layer li b { display: block; }
+      .layer li span { color: var(--ink-soft); font-size: 0.95rem; }
+
+      .loop-list { margin-top: 22px; display: grid; gap: 14px; }
+      .loop-item { display: flex; gap: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; }
+      .loop-item .n { font-family: "Noto Serif TC", serif; font-size: 1.9rem; font-weight: 900; color: var(--burgundy); line-height: 1.15; flex: none; }
+      .loop-item h3 { margin: 0 0 4px; font-size: 1.1rem; }
+      .loop-item p { margin: 0; color: var(--ink-soft); }
+      .versus { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+      .versus div { border-radius: var(--radius); padding: 18px 20px; font-size: 1.02rem; }
+      .versus .book-says { background: var(--surface-2); color: var(--ink-soft); }
+      .versus .real-says { background: var(--burgundy); color: #fdf3e3; }
+      @media (prefers-color-scheme: dark) { .versus .real-says { background: #4a1a22; } }
+      .versus .tag { display: block; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; margin-bottom: 6px; opacity: 0.85; }
+
+      /* ---------- pronounce ---------- */
+      .pron-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-top: 22px; }
+      .pron {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px;
+      }
+      .pron-top { display: flex; align-items: center; gap: 16px; }
+      .pron-char { font-family: "Noto Serif TC", serif; font-size: 3rem; font-weight: 900; line-height: 1; color: var(--burgundy); }
+      .pron-readings { display: grid; gap: 2px; font-size: 0.98rem; }
+      .pron-readings .r b { font-size: 1.05rem; }
+      .pron-readings .jyut { color: var(--gold); font-weight: 700; font-variant-numeric: tabular-nums; }
+      .pron-sentence { margin: 14px 0 0; padding-top: 12px; border-top: 1px dashed var(--line); display: flex; gap: 12px; align-items: flex-start; }
+      .pron-sentence p { margin: 0; flex: 1; }
+      .pron-sentence p b { color: var(--burgundy); }
+      .btn-listen {
+        flex: none; width: 44px; height: 44px; border-radius: 50%; border: none;
+        background: var(--gold-bright); color: #2a1602; display: grid; place-items: center;
+      }
+      .btn-listen svg { width: 18px; height: 18px; fill: currentColor; }
+      .btn-listen.playing { background: var(--burgundy); color: #fff; }
+
+      /* ---------- absorb ---------- */
+      .absorb { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 22px; }
+      .absorb .a { border-top: 4px solid var(--gold); background: var(--surface); border-left: 1px solid var(--line); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); border-radius: 0 0 var(--radius) var(--radius); padding: 18px 20px; }
+      .absorb h3 { margin: 0 0 4px; font-family: "Noto Serif TC", serif; font-size: 1.2rem; }
+      .absorb p { margin: 0; color: var(--ink-soft); font-size: 0.95rem; }
+      .practice { margin-top: 16px; background: var(--surface-2); border-radius: var(--radius); padding: 20px 22px; }
+      .practice h3 { margin: 0 0 8px; font-size: 1.05rem; }
+      .practice ul { margin: 0; padding-left: 1.3em; }
+      .practice li { margin-bottom: 6px; }
+
+      /* ---------- transcript ---------- */
+      details.transcript { margin-top: 22px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 4px 22px; }
+      details.transcript summary { font-weight: 700; padding: 14px 0; cursor: pointer; font-size: 1.02rem; }
+      details.transcript .t-block { border-top: 1px solid var(--line); padding: 14px 0; }
+      details.transcript h4 { margin: 0 0 4px; font-size: 0.95rem; color: var(--burgundy); }
+      details.transcript p { margin: 0; color: var(--ink-soft); }
+
+      footer { margin-top: 64px; border-top: 1px solid var(--line); padding-top: 20px; color: var(--ink-soft); font-size: 0.92rem; display: flex; flex-wrap: wrap; gap: 6px 22px; justify-content: space-between; }
+      footer .tomorrow b { color: var(--burgundy); }
+
+      @media (max-width: 760px) {
+        .hero { grid-template-columns: 1fr; gap: 22px; }
+        .cover-wrap { max-width: 176px; margin: 0 auto; width: 100%; }
+        .steps, .two-layer, .versus, .absorb { grid-template-columns: 1fr; }
+        .player { padding: 20px 16px 14px; border-radius: 16px; }
+        .domains th { width: 5.2em; padding-left: 14px; }
+        .domains td { padding-right: 14px; }
+        main { padding: 0 16px 80px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="dateline">
+        <span class="day-badge">第 1 日 · 第 1 集</span>
+        <span>2026 年 11 月 21 日・星期六</span>
+        <span>已更新：2026 年 11 月 24 日</span>
+        <span>OpenBook 每日一書 — 睇得到，更要聽得到</span>
+      </div>
+
+      <!-- ============ 今日一書 ============ -->
+      <div class="hero">
+        <div class="cover-wrap">
+          <img src="assets/cover.webp" alt="插畫：一道飾金紅木大門半開，金光瀉落一本攤開嘅古書上" width="1080" height="1920" />
+          <p class="cover-note">本日封面插畫 — 道門一開，光就入嚟</p>
+        </div>
+        <div>
+          <p class="kicker">今日一書 · TODAY'S BOOK</p>
+          <h1 class="book-title">《秘密》</h1>
+          <p class="book-en">The Secret</p>
+          <p class="book-meta">朗達·拜恩（Rhonda Byrne）著 · 2006 年 · 先有電影，後有書，全球賣出幾千萬本</p>
+          <p class="hook">一句講晒本書：<strong>你諗咩，就會吸引咩返嚟。</strong>呢個叫做「吸引力法則」嘅秘密，書入面講到好似物理定律咁真。但係佢邊啲企得穩、邊啲只係包裝？今日呢一集，會分開兩層講清楚 — 書點講一層，證據點講一層 — 最後仲有一個有證據撐住、即刻用得嘅版本。</p>
+          <div class="chips">
+            <span class="chip yt-chip">第 1 集 <b>已上架 YouTube · 2026-11-22</b></span>
+            <span class="chip">Podcast 全長 <b>約 3 分半鐘</b></span>
+            <span class="chip"><b>5</b> 集・粵語朗讀</span>
+            <span class="chip">主題 <b>吸引力法則</b></span>
+            <span class="chip">附 <b>OpenPronounce</b> 多音字示範</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ YouTube 第 1 集 ============ -->
+      <div class="yt-card" id="youtube-ep1">
+        <span class="yt-status">已上架 YouTube · 2026-11-22</span>
+        <h2>第 1 集已在 YouTube 上架<span class="yt-title-en">《每日一書》第 1 集：《秘密》The Secret — 書點講・證據點講 | OpenBook</span></h2>
+        <p>第 1 集已於 2026 年 11 月 22 日在 YouTube 頻道 @openbook-audiobooks 正式發布。可以在 YouTube 直接觀看完整一集，亦可以透過播放清單隨時重溫。</p>
+        <div class="yt-actions">
+          <a class="yt-btn yt-btn-primary" href="https://youtu.be/z2VdnhpTegk" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.5 12 4.5 12 4.5s-7 0-8.9.6A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.6 8.9.6 8.9.6s7 0 8.9-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 23.5 12 31 31 0 0 0 23 7.2ZM9.8 15.5v-7l6 3.5-6 3.5Z"/></svg>
+            在 YouTube 觀看第 1 集
+          </a>
+          <a class="yt-btn yt-btn-secondary" href="https://www.youtube.com/playlist?list=PLView_Wd02Is" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h11v2H3V5Zm0 4h11v2H3V9Zm0 4h7v2H3v-2Zm13 0v8l6-4-6-4Z"/></svg>
+            播放清單「OpenBook 每日一書」
+          </a>
+        </div>
+        <p class="yt-meta">頻道：@openbook-audiobooks · OpenBook 每日一書 &nbsp;·&nbsp; 播放清單現有 1 集 &nbsp;·&nbsp; 發布日期：2026 年 11 月 22 日</p>
+      </div>
+
+      <!-- ============ Podcast 播放器 ============ -->
+      <div class="player" id="player">
+        <div class="player-head">
+          <h2>聽書 Podcast</h2>
+          <span class="voice-note">粵語自然朗讀 · 撳播放，由第一集順住聽落去</span>
+        </div>
+        <p class="now">而家播緊：<b id="nowTitle">第 1 集 — 開場：呢本書係咩嚟</b></p>
+        <div class="progress-row">
+          <span class="time" id="tCur">0:00</span>
+          <input class="seek" id="seek" type="range" min="0" max="1000" value="0" aria-label="播放進度" />
+          <span class="time right" id="tDur">0:32</span>
+        </div>
+        <div class="controls">
+          <button class="btn-skip" id="btnPrev" aria-label="上一集">
+            <svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg>
+          </button>
+          <button class="btn-play" id="btnPlay" aria-label="播放或暫停">
+            <svg id="icoPlay" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>
+            <svg id="icoPause" viewBox="0 0 24 24" style="display:none"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+          </button>
+          <button class="btn-skip" id="btnNext" aria-label="下一集">
+            <svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg>
+          </button>
+          <button class="btn-speed" id="btnSpeed" aria-label="播放速度">1.0×</button>
+        </div>
+        <ol class="chapters" id="chapters"></ol>
+      </div>
+
+      <!-- ============ 第一層：書點講 ============ -->
+      <section class="block" id="book-says">
+        <div class="sec-head"><h2>第一層 · 書點講</h2><span class="en">WHAT THE BOOK SAYS</span></div>
+        <p class="sec-intro">本書嘅主張好直接：你嘅念頭會發出頻率，宇宙會將同頻率嘅嘢 — 錢、健康、關係、機會 — 送返嚟畀你。用呢個「秘密」嘅方法，得三步：</p>
+        <div class="steps">
+          <div class="step">
+            <div class="n">一</div>
+            <h3>求 <span class="en">ASK</span></h3>
+            <p>好清楚咁講明你想要咩 — 唔好含糊，唔好淨係講「唔想要」啲咩。</p>
+          </div>
+          <div class="step">
+            <div class="n">二</div>
+            <h3>信 <span class="en">BELIEVE</span></h3>
+            <p>當件事已經係你嘅咁去感受，唔好懷疑，唔使知佢點嚟。</p>
+          </div>
+          <div class="step">
+            <div class="n">三</div>
+            <h3>接收 <span class="en">RECEIVE</span></h3>
+            <p>保持感恩同良好嘅感覺，令自己處於「接收」嘅狀態，等佢嚟。</p>
+          </div>
+        </div>
+        <p class="sec-intro" style="margin-top:26px">下半部將同一條法則，逐個範疇行一次：</p>
+        <div class="domains">
+          <table>
+            <tr><th>錢</th><td>唔好成日諗住「唔夠」— 諗住富裕，先會見到入錢嘅機會。</td></tr>
+            <tr><th>關係</th><td>先鍾意自己、善待自己，先吸引到人鍾意你。</td></tr>
+            <tr><th>健康</th><td>唔好將注意力放喺病度，要放喺活力同好返嘅畫面度。</td></tr>
+            <tr><th>世界</th><td>你關注咩，咩就會變多 — 所以唔好日日望住啲壞消息。</td></tr>
+            <tr><th>你自己</th><td>你係自己命運嘅作者：你諗咩，你就慢慢變成咩。</td></tr>
+          </table>
+        </div>
+        <p class="formula">念頭 <span class="arrow">→</span> 感覺 <span class="arrow">→</span> 行動 <span class="arrow">→</span> 結果</p>
+        <p class="sec-intro" style="text-align:center">全書最值得記低嘅一句，唔係「宇宙會畀你」，係呢條鏈。</p>
+      </section>
+
+      <!-- ============ 第二層：證據點講 ============ -->
+      <section class="block" id="evidence">
+        <div class="sec-head"><h2>第二層 · 證據點講</h2><span class="en">WHAT THE EVIDENCE SAYS</span></div>
+        <p class="sec-intro">OpenBook 教書有個規矩：書嘅講法同證據嘅講法，分開兩層，一層都唔撈埋。呢本書，兩邊都要聽。</p>
+        <div class="two-layer">
+          <div class="layer good">
+            <h3>企得穩嘅三樣</h3>
+            <ul>
+              <li><b>注意力效應</b><span>你成日諗住一樣嘢，真係會多咗留意到同做到相關嘅嘢。機會唔係宇宙送嚟 — 係你終於睇到佢一直喺度。</span></li>
+              <li><b>感恩練習</b><span>每日數自己已經有嘅嘢，研究證實對幸福感有實在、但幅度唔大嘅好處。</span></li>
+              <li><b>觀想「過程」</b><span>心理學家 Oettingen 嘅研究發現：觀想自己點樣一步步做到，比齋諗結果更能推動行動。</span></li>
+            </ul>
+          </div>
+          <div class="layer warn">
+            <h3>要識得擋嘅三樣</h3>
+            <ul>
+              <li><b>「念頭頻率」冇證據</b><span>念頭會發頻率、宇宙照單送貨 — 呢個講法冇任何科學證據支持，唔好當物理定律。</span></li>
+              <li><b>名人知情係包裝</b><span>書話 Plato、牛頓、愛因斯坦都知呢個秘密 — 嗰個係行銷包裝，唔係史實。</span></li>
+              <li><b>唔好怪返受害者</b><span>如果病同窮都係「自己諗返嚟」，病人同窮人就變成抵死。呢一忽係本書最受批評嘅地方，要識得擋。</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ Abundance Loop ============ -->
+      <section class="block" id="abundance">
+        <div class="sec-head"><h2>有證據撐住嘅版本 · Abundance Loop</h2><span class="en">THE WORKING VERSION</span></div>
+        <p class="sec-intro">本書最弱嘅位，係佢答唔出「邊個畀返你、畀啲咩你」— 佢答「宇宙」。以下呢個版本，逐個位都填返實，而且今時今日真係有人行緊：</p>
+        <div class="loop-list">
+          <div class="loop-item">
+            <div class="n">1</div>
+            <div>
+              <h3>富裕心態，先係總掣</h3>
+              <p>唔好覺得自己匱乏。一個覺得自己冇嘅人，唔會夠膽將好嘢免費放出去 — 佢會喺未起步之前就收費、收窄、收死自己。覺得自己豐足，先行到下面兩步。</p>
+            </div>
+          </div>
+          <div class="loop-item">
+            <div class="n">2</div>
+            <div>
+              <h3>放出去越多，收返嚟越多</h3>
+              <p>你免費放出去嘅係知識；你收返嚟嘅，係真人用你啲嘢、驗你啲嘢、改你啲錯之後餵返嚟嘅資料 — real human curated data。呢樣嘢買唔到，只能用「畀出去」嚟換。</p>
+            </div>
+          </div>
+          <div class="loop-item">
+            <div class="n">3</div>
+            <div>
+              <h3>免費，先有 K factor</h3>
+              <p>收費嗰陣，每多一個用家都要過一次付款摩擦；全免嗰陣，分享冇摩擦，用家先會一個帶一個，K 先有機會過 1。一過 1，就唔再係增長，係爆炸 — 指數嘅嘢，人腦想像唔到，只能計得出。</p>
+            </div>
+          </div>
+        </div>
+        <div class="versus">
+          <div class="book-says"><span class="tag">本書話</span>你信，宇宙就會畀。</div>
+          <div class="real-says"><span class="tag">呢個版本話</span>你信，你就肯專注、肯落手做、肯將好嘢放出去 — 然後啲嘢，係你自己做返嚟嘅。</div>
+        </div>
+      </section>
+
+      <!-- ============ OpenPronounce ============ -->
+      <section class="block" id="pronounce">
+        <div class="sec-head"><h2>OpenPronounce · 一個字，幾個讀音</h2><span class="en">CONTEXT DECIDES</span></div>
+        <p class="sec-intro">同一個字，喺唔同情況有唔同讀音 — 讀錯咗，成句意思就歪晒。OpenPronounce 嘅做法：唔係齋查字典，而係由 OpenLanguage 睇成句嘅語境，判斷呢個場合應該用邊個讀音，再由真人語料校對返。每張卡撳個掣，就聽到同一句入面兩個讀音點樣分工。</p>
+        <div class="pron-grid">
+          <div class="pron">
+            <div class="pron-top">
+              <div class="pron-char">行</div>
+              <div class="pron-readings">
+                <span class="r"><b>銀行</b> <span class="jyut">hong4</span></span>
+                <span class="r"><b>行路</b> <span class="jyut">haang4</span></span>
+              </div>
+            </div>
+            <div class="pron-sentence">
+              <p>我去<b>銀行</b>攞錢，跟住<b>行路</b>返屋企。</p>
+              <button class="btn-listen" data-pron="assets/pron-01.mp3" aria-label="播放「行」嘅示範句"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+            </div>
+          </div>
+          <div class="pron">
+            <div class="pron-top">
+              <div class="pron-char">樂</div>
+              <div class="pron-readings">
+                <span class="r"><b>音樂</b> <span class="jyut">ngok6</span></span>
+                <span class="r"><b>快樂</b> <span class="jyut">lok6</span></span>
+              </div>
+            </div>
+            <div class="pron-sentence">
+              <p>我聽<b>音樂</b>嗰陣，覺得好<b>快樂</b>。</p>
+              <button class="btn-listen" data-pron="assets/pron-02.mp3" aria-label="播放「樂」嘅示範句"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+            </div>
+          </div>
+          <div class="pron">
+            <div class="pron-top">
+              <div class="pron-char">長</div>
+              <div class="pron-readings">
+                <span class="r"><b>長</b>（長度） <span class="jyut">coeng4</span></span>
+                <span class="r"><b>長大</b> <span class="jyut">zoeng2</span></span>
+              </div>
+            </div>
+            <div class="pron-sentence">
+              <p>呢條路好<b>長</b>，我個仔喺呢度<b>長大</b>成人。</p>
+              <button class="btn-listen" data-pron="assets/pron-03.mp3" aria-label="播放「長」嘅示範句"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+            </div>
+          </div>
+          <div class="pron">
+            <div class="pron-top">
+              <div class="pron-char">覺</div>
+              <div class="pron-readings">
+                <span class="r"><b>瞓覺</b> <span class="jyut">gaau3</span></span>
+                <span class="r"><b>覺得</b> <span class="jyut">gok3</span></span>
+              </div>
+            </div>
+            <div class="pron-sentence">
+              <p>我<b>瞓覺</b>之前，<b>覺得</b>好眼瞓。</p>
+              <button class="btn-listen" data-pron="assets/pron-04.mp3" aria-label="播放「覺」嘅示範句"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+            </div>
+          </div>
+          <div class="pron">
+            <div class="pron-top">
+              <div class="pron-char">重</div>
+              <div class="pron-readings">
+                <span class="r"><b>重要</b> <span class="jyut">zung6</span></span>
+                <span class="r"><b>重播</b> <span class="jyut">cung4</span></span>
+              </div>
+            </div>
+            <div class="pron-sentence">
+              <p>呢個消息好<b>重要</b>，電視<b>重播</b>咗好多次。</p>
+              <button class="btn-listen" data-pron="assets/pron-05.mp3" aria-label="播放「重」嘅示範句"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <p class="sec-intro">同一套語境判斷，OpenMusic 嘅歌詞朗讀、OpenLanguage 嘅教材都共用 — 資料去到邊，讀音就跟到邊，唔使每本書、每首歌重新教過。</p>
+      </section>
+
+      <!-- ============ 吸收三步 ============ -->
+      <section class="block" id="absorb">
+        <div class="sec-head"><h2>吸收，先算數</h2><span class="en">KNOW → USE → LIVE</span></div>
+        <div class="absorb">
+          <div class="a"><h3>知道</h3><p>聽完今日呢集，你已經知本書講咩、邊啲有證據、邊啲冇。</p></div>
+          <div class="a"><h3>用到</h3><p>將入面企得穩嗰部分，套落今日一件真事度 — 唔係聽日，係今日。</p></div>
+          <div class="a"><h3>行到出嚟</h3><p>做到變成習慣，先叫吸收咗。吸收唔到嗰啲，唔算數。</p></div>
+        </div>
+        <div class="practice">
+          <h3>今日練習（五分鐘，做書入面企得穩嗰兩樣）</h3>
+          <ul>
+            <li><b>感恩三件事：</b>寫低今日已經擁有、值得多謝嘅三樣嘢 — 具體啲，唔好寫「家人」咁籠統。</li>
+            <li><b>觀想個過程：</b>揀一件今個星期要做嘅事，喺腦入面由第一步播到最後一步，連邊度會卡住都播埋 — 唔好淨係播成功嗰一格。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ============ 文字稿 ============ -->
+      <details class="transcript">
+        <summary>全集文字稿（同 Podcast 朗讀內容一字不差）</summary>
+        <div class="t-block">
+          <h4>第 1 集 — 開場：呢本書係咩嚟</h4>
+          <p>歡迎嚟到 OpenBook 每日一書。今日係第一日，我哋睇嘅係《秘密》，英文名 The Secret，作者係朗達拜恩，二零零六年出版，係先有電影，後有書。呢本書紅遍全球，賣咗幾千萬本。佢講嘅嘢好簡單，一句講晒：世間有一個畀人收埋咗幾千年嘅秘密，就係吸引力法則。你諗咩，就會吸引咩返嚟。跟住落嚟，我會先講本書點講，再講證據點講，最後講一個有證據撐住嘅版本。書點講，同事實點講，我哋會分開兩層，唔撈埋。</p>
+        </div>
+        <div class="t-block">
+          <h4>第 2 集 — 吸引力法則：求、信、接收</h4>
+          <p>本書嘅核心，係吸引力法則。書入面將佢講到好似物理定律咁：你嘅念頭會發出頻率，宇宙會將同頻率嘅嘢送返嚟畀你，包括錢、健康、關係同機會。用呢個秘密嘅方法有三步。第一步，求：你要好清楚咁講明，你想要咩。第二步，信：你要當件事已經係你嘅咁去感受，唔好懷疑。第三步，接收：保持感恩同良好嘅感覺，等佢嚟。書入面最常用嘅工具有兩個：一個係感恩，每日數下自己已經有嘅嘢；另一個係觀想，喺腦入面播一套你已經成功咗嘅畫面。</p>
+        </div>
+        <div class="t-block">
+          <h4>第 3 集 — 五大範疇行一次</h4>
+          <p>成本書嘅下半部，係將吸引力法則，逐個範疇行一次。講錢，佢叫你唔好成日諗住唔夠，要諗住富裕。講關係，佢叫你先鍾意自己，先吸引到人鍾意你。講健康，佢叫你唔好將注意力放喺病度，要放喺活力度。講世界，佢話你關注咩，咩就會變多，所以唔好日日望住啲壞消息。講你自己，佢話你係自己命運嘅作者，你諗咩，你就變成咩。五個範疇，同一條公式：念頭帶嚟感覺，感覺帶嚟行動，行動帶嚟結果。呢句，係全書最值得記低嘅一句。</p>
+        </div>
+        <div class="t-block">
+          <h4>第 4 集 — 證據層：邊啲企得穩</h4>
+          <p>而家講第二層，證據點講。老實講，念頭會發出頻率、宇宙會照單送貨呢個講法，冇科學證據支持。書入面話 Plato、牛頓、愛因斯坦都知呢個秘密，嗰個係包裝，唔係史實。心理學界批評呢本書最重嘅一點係：如果病同窮都係自己諗返嚟嘅，咁病人同窮人咪變成抵死？呢一忽，我哋要識得擋。但係書入面有三樣嘢，研究係真係撐嘅，只係機制唔同佢講嗰個。第一，注意力：你成日諗住一樣嘢，你真係會多咗留意到，同做到相關嘅嘢。機會唔係宇宙送嚟，係你終於睇到佢一直都喺度。第二，感恩練習：對幸福感有實證嘅小幅好處。第三，觀想：不過研究發現，淨係幻想已經成功咗，反而會令人少咗努力；觀想個過程，諗住點做，先至有用。</p>
+        </div>
+        <div class="t-block">
+          <h4>第 5 集 — Abundance Loop：有證據撐住嘅版本</h4>
+          <p>最後，係一個有證據撐住嘅版本，叫做 Abundance Loop，富裕循環。第一，要有富裕心態，唔好覺得自己匱乏：覺得自己冇嘅人，係唔會夠膽將好嘢免費放出去嘅。第二，你放出去越多，收返嚟越多。你免費放出去嘅係知識，你收返嚟嘅，係真人幫你驗證、用返嚟餵返你嘅資料，呢樣嘢係買唔到嘅。第三，免費先至有 K factor：收費會擋住分享，免費令分享冇摩擦，用家先會一個帶一個咁爆上去。本書話，你信，宇宙就會畀。呢個版本話：你信，你就肯專注、肯落手做、肯將好嘢放出去，然後啲嘢，係你自己做返嚟嘅。知道唔夠，用到出嚟，行到出嚟，先至算吸收咗。今日呢本書，講到呢度，多謝收聽。</p>
+        </div>
+      </details>
+
+      <footer>
+        <span>OpenBook 每日一書 · 第 1 日 — 《秘密》The Secret</span>
+        <span>已更新：2026 年 11 月 24 日 · 第 1 集已上架 YouTube（2026-11-22）</span>
+        <span class="tomorrow">聽日同一時間，<b>下一本書</b>。</span>
+      </footer>
+    </main>
+
+    <audio id="mainAudio" preload="metadata"></audio>
+    <audio id="pronAudio" preload="auto"></audio>
+
+    <script>
+      (function () {
+        var chapters = [
+          { src: "assets/ch1.mp3", title: "開場：呢本書係咩嚟", dur: 32 },
+          { src: "assets/ch2.mp3", title: "吸引力法則：求、信、接收", dur: 38 },
+          { src: "assets/ch3.mp3", title: "五大範疇行一次", dur: 37 },
+          { src: "assets/ch4.mp3", title: "證據層：邊啲企得穩", dur: 50 },
+          { src: "assets/ch5.mp3", title: "Abundance Loop：有證據撐住嘅版本", dur: 54 }
+        ];
+        var audio = document.getElementById("mainAudio");
+        var pronAudio = document.getElementById("pronAudio");
+        var btnPlay = document.getElementById("btnPlay");
+        var icoPlay = document.getElementById("icoPlay");
+        var icoPause = document.getElementById("icoPause");
+        var btnPrev = document.getElementById("btnPrev");
+        var btnNext = document.getElementById("btnNext");
+        var btnSpeed = document.getElementById("btnSpeed");
+        var seek = document.getElementById("seek");
+        var tCur = document.getElementById("tCur");
+        var tDur = document.getElementById("tDur");
+        var nowTitle = document.getElementById("nowTitle");
+        var list = document.getElementById("chapters");
+        var current = 0;
+        var speeds = [1, 1.25, 1.5, 2];
+        var speedIdx = 0;
+        var seeking = false;
+
+        function fmt(s) {
+          s = Math.max(0, Math.round(s));
+          return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
+        }
+
+        // Build chapter list
+        var items = chapters.map(function (ch, i) {
+          var li = document.createElement("li");
+          var btn = document.createElement("button");
+          btn.className = "ch-btn";
+          btn.setAttribute("aria-label", "播放第 " + (i + 1) + " 集：" + ch.title);
+          btn.innerHTML =
+            '<span class="ch-num">' + (i + 1) + "</span>" +
+            '<span class="ch-title">' + ch.title + "</span>" +
+            '<span class="ch-state"></span>' +
+            '<span class="ch-dur">' + fmt(ch.dur) + "</span>";
+          btn.addEventListener("click", function () {
+            if (i === current && !audio.paused) { audio.pause(); }
+            else { loadChapter(i, true); }
+          });
+          li.appendChild(btn);
+          list.appendChild(li);
+          return li;
+        });
+
+        function paintState() {
+          items.forEach(function (li, i) {
+            li.classList.toggle("active", i === current);
+            var st = li.querySelector(".ch-state");
+            if (i === current && !audio.paused) {
+              st.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
+            } else if (i === current) {
+              st.innerHTML = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>';
+            } else {
+              st.innerHTML = "";
+            }
+          });
+          icoPlay.style.display = audio.paused ? "" : "none";
+          icoPause.style.display = audio.paused ? "none" : "";
+        }
+
+        function loadChapter(i, autoplay) {
+          current = i;
+          audio.src = chapters[i].src;
+          audio.playbackRate = speeds[speedIdx];
+          nowTitle.textContent = "第 " + (i + 1) + " 集 — " + chapters[i].title;
+          tDur.textContent = fmt(chapters[i].dur);
+          tCur.textContent = "0:00";
+          seek.value = 0;
+          seek.style.setProperty("--fill", "0%");
+          if (autoplay) { audio.play(); }
+          paintState();
+        }
+
+        btnPlay.addEventListener("click", function () {
+          if (audio.paused) { pronAudio.pause(); audio.play(); }
+          else { audio.pause(); }
+        });
+        btnPrev.addEventListener("click", function () {
+          if (audio.currentTime > 3 || current === 0) { audio.currentTime = 0; }
+          else { loadChapter(current - 1, true); }
+        });
+        btnNext.addEventListener("click", function () {
+          if (current < chapters.length - 1) { loadChapter(current + 1, true); }
+        });
+        btnSpeed.addEventListener("click", function () {
+          speedIdx = (speedIdx + 1) % speeds.length;
+          audio.playbackRate = speeds[speedIdx];
+          btnSpeed.textContent = speeds[speedIdx].toFixed(2).replace(/0$/, "") + "×";
+        });
+
+        audio.addEventListener("timeupdate", function () {
+          if (seeking || !audio.duration) return;
+          var p = (audio.currentTime / audio.duration) * 1000;
+          seek.value = p;
+          seek.style.setProperty("--fill", (p / 10) + "%");
+          tCur.textContent = fmt(audio.currentTime);
+        });
+        audio.addEventListener("loadedmetadata", function () {
+          if (audio.duration && isFinite(audio.duration)) {
+            tDur.textContent = fmt(audio.duration);
+          }
+        });
+        audio.addEventListener("play", paintState);
+        audio.addEventListener("pause", paintState);
+        audio.addEventListener("ended", function () {
+          if (current < chapters.length - 1) { loadChapter(current + 1, true); }
+          else { paintState(); }
+        });
+        seek.addEventListener("input", function () {
+          seeking = true;
+          seek.style.setProperty("--fill", (seek.value / 10) + "%");
+          if (audio.duration) { tCur.textContent = fmt((seek.value / 1000) * audio.duration); }
+        });
+        seek.addEventListener("change", function () {
+          if (audio.duration) { audio.currentTime = (seek.value / 1000) * audio.duration; }
+          seeking = false;
+        });
+
+        // OpenPronounce demo buttons — only one sound at a time
+        var pronBtns = Array.prototype.slice.call(document.querySelectorAll("[data-pron]"));
+        var activePronBtn = null;
+        function stopPron() {
+          pronAudio.pause();
+          if (activePronBtn) { activePronBtn.classList.remove("playing"); activePronBtn = null; }
+        }
+        pronBtns.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            if (activePronBtn === btn && !pronAudio.paused) { stopPron(); return; }
+            stopPron();
+            audio.pause();
+            pronAudio.src = btn.getAttribute("data-pron");
+            pronAudio.play();
+            btn.classList.add("playing");
+            activePronBtn = btn;
+          });
+        });
+        pronAudio.addEventListener("ended", stopPron);
+        audio.addEventListener("play", stopPron);
+
+        loadChapter(0, false);
+      })();
+    </script>
+  </body>
+</html>
