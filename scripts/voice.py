@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
 """Voice every episode that has no recording yet, then rebuild the site pages.
 
-    python3 scripts/voice.py episodes/the-secret.json [--only 6] [--dry]
+    python3 scripts/voice.py episodes/the-secret.json [--lang zh|en] [--only 6] [--dry]
+
+--lang picks the edition: zh (Cantonese, the default) or en. Repeat it to voice both.
 
 Runs where the MiniMax connector is (the Muse VM). MMX_API overrides the connector path.
-Same route as OpenBook Ep.1: speech-02-hd, voice Cantonese_PlayfulMan, language_boost Chinese,Yue.
+Each edition's voice is in the show file under "voices".
 Word times come from the engine itself (subtitle_type "word"). A recording is kept only when its
 words are exactly the script's words; otherwise the run stops with exit 1 and publishes nothing for
 that episode. The raw reply stays in work/ and is used again on the next run, so no take is paid twice.
 
-Writes audio/<slug>-<nn>.mp3 and episodes/<slug>.timing.json, then runs scripts/build.py.
+Writes audio/<slug>-<nn>.mp3 and episodes/<slug>.timing.json (Cantonese), audio/<slug>-<nn>-en.mp3 and
+episodes/<slug>.en.timing.json (English), then runs scripts/build.py.
 """
 import argparse
 import hashlib
@@ -26,8 +29,24 @@ ROOT = Path(__file__).resolve().parent.parent
 MMX = os.environ.get("MMX_API", os.path.expanduser("~/workspace/custom-connectors/custom.minimax/bin/mmx-api"))
 
 
-def script_text(ep):
-    return "\n".join(s["zh"] for s in ep["segments"])
+LANGS = ("zh", "en")
+
+
+def script_text(ep, lang):
+    return "\n".join(s[lang] for s in ep["segments"])
+
+
+def audio_name(show, ep, lang):
+    return f"{show['slug']}-{ep['n']:02d}{'' if lang == 'zh' else '-' + lang}.mp3"
+
+
+def timing_file(show, lang):
+    return ROOT / "episodes" / f"{show['slug']}{'' if lang == 'zh' else '.' + lang}.timing.json"
+
+
+def load_timing(show, lang):
+    f = timing_file(show, lang)
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
 
 
 def md5(b):
@@ -124,40 +143,45 @@ def take(voice, text, raw):
     return bytes.fromhex(d["reply"]["data"]["audio"]), words, d["reply"]["extra_info"]["audio_length"]
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("show")
-    ap.add_argument("--only", type=int, action="append")
-    ap.add_argument("--dry", action="store_true", help="say what would be voiced; call nothing")
-    a = ap.parse_args()
-    show = json.loads(Path(a.show).read_text(encoding="utf-8"))
-    tfile = ROOT / "episodes" / f"{show['slug']}.timing.json"
-    timing = json.loads(tfile.read_text(encoding="utf-8")) if tfile.exists() else {}
-    failed = 0
+def voice_edition(show, lang, only, dry):
+    """Voice what `lang` still lacks. Returns how many episodes failed."""
+    timing, failed = load_timing(show, lang), 0
     for ep in show["episodes"]:
-        text, key = script_text(ep), str(ep["n"])
-        name = f"{show['slug']}-{ep['n']:02d}.mp3"
+        text, key, name = script_text(ep, lang), str(ep["n"]), audio_name(show, ep, lang)
         have = timing.get(key)
-        if a.only and ep["n"] not in a.only:
+        if only and ep["n"] not in only:
             continue
         if have and have["text_md5"] == md5(text.encode()) and (ROOT / "audio" / name).exists():
-            print(f"episode {key}: already voiced")
+            print(f"episode {key} {lang}: already voiced")
             continue
-        if a.dry:
-            print(f"episode {key}: would voice {len(text)} characters")
+        if dry:
+            print(f"episode {key} {lang}: would voice {len(text)} characters")
             continue
-        raw = ROOT / "work" / f"{show['slug']}-{key}-{md5(json.dumps(request_body(show['voice'], text)).encode())[:8]}.json"
+        voice = show["voices"][lang]
+        raw = ROOT / "work" / f"{show['slug']}-{key}-{md5(json.dumps(request_body(voice, text)).encode())[:8]}.json"
         try:
-            mp3, words, ms = take(show["voice"], text, raw)
+            mp3, words, ms = take(voice, text, raw)
         except (RuntimeError, ValueError, OSError, KeyError) as e:
-            print(f"episode {key}: FAILED — {type(e).__name__}: {e}", file=sys.stderr)
+            print(f"episode {key} {lang}: FAILED — {type(e).__name__}: {e}", file=sys.stderr)
             failed += 1
             continue
         (ROOT / "audio").mkdir(exist_ok=True)
         (ROOT / "audio" / name).write_bytes(mp3)
         timing[key] = {"text_md5": md5(text.encode()), "audio_md5": md5(mp3), "bytes": len(mp3), "ms": round(ms), "words": words}
-        tfile.write_text(json.dumps(timing, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-        print(f"episode {key}: {name}, {ms / 1000:.1f} s, {len(words)} words")
+        timing_file(show, lang).write_text(json.dumps(timing, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+        print(f"episode {key} {lang}: {name}, {ms / 1000:.1f} s, {len(words)} words")
+    return failed
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("show")
+    ap.add_argument("--lang", choices=LANGS, action="append", help="edition to voice; default zh")
+    ap.add_argument("--only", type=int, action="append")
+    ap.add_argument("--dry", action="store_true", help="say what would be voiced; call nothing")
+    a = ap.parse_args()
+    show = json.loads(Path(a.show).read_text(encoding="utf-8"))
+    failed = sum(voice_edition(show, lang, a.only, a.dry) for lang in dict.fromkeys(a.lang or ["zh"]))
     if not a.dry:
         failed += subprocess.run([sys.executable, str(ROOT / "scripts" / "build.py")]).returncode
     sys.exit(1 if failed else 0)
