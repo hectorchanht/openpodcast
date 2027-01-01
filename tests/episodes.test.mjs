@@ -72,6 +72,7 @@ function studio(mutate = '') {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'openpodcast-'));
   for (const f of ['episodes', 'scripts', 'the-secret.html', 'index.html', '_routes.json', 'README.md', 'README.en.md']) fs.cpSync(root + f, path.join(dir, f), { recursive: true });
   fs.rmSync(path.join(dir, 'episodes/the-secret.timing.json'), { force: true });
+  fs.rmSync(path.join(dir, 'episodes/the-secret.en.timing.json'), { force: true });
   const built = py(dir, ['scripts/build.py']);
   assert.equal(built.status, 0, built.stderr);
   const stub = path.join(dir, 'mmx');
