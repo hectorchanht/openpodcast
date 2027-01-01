@@ -19,6 +19,7 @@
     "/robots.txt",
     "/site.webmanifest",
     "/sitemap.xml",
+    "/sw.js",
     "/the-secret"
   ]
 }
