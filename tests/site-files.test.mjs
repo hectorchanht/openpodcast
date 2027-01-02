@@ -13,6 +13,7 @@ const markup = html.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, '').replace(/<!-
 const notFound = read('404.html');
 const manifest = JSON.parse(read('site.webmanifest'));
 const published = JSON.parse(read('_routes.json')).exclude;
+const isPublished = (p) => published.some((r) => (r.endsWith('*') ? p.startsWith(r.slice(0, -1)) : p === r));
 const HOME = `https://${JSON.parse(read('dawn-publish.json')).host}/`;
 
 const attrs = (tag) => Object.fromEntries([...tag.matchAll(/([\w:-]+)="([^"]*)"/g)].map((m) => [m[1], m[2]]));
@@ -66,7 +67,7 @@ test('every same-site file the pages or the manifest ask for is published', () =
   const secret = askedBy(read('the-secret.html'));
   assert.ok(home.includes('/site.webmanifest') && home.includes('/icon-192.png'));
   assert.ok(secret.includes('/player.js') && secret.includes('/og-the-secret.png'));
-  for (const p of [...home, ...secret]) assert.ok(published.includes(p), `${p} would answer 404: not on the allowlist`);
+  for (const p of [...home, ...secret]) assert.ok(isPublished(p), `${p} would answer 404: not on the allowlist`);
 });
 
 test('offline: every saved file is published and real, and both pages have their own scripts saved', () => {
@@ -76,7 +77,7 @@ test('offline: every saved file is published and real, and both pages have their
   assert.deepEqual(imported, ['https://dawnstudio.app/lib/dawn-offline/v1/dawn-offline-sw.js']);
   const saved = [...w.DAWN_OFFLINE];
   for (const p of saved.filter((u) => u.startsWith('/'))) {
-    assert.ok(published.includes(p), `${p} would answer 404 while the worker installs`);
+    assert.ok(isPublished(p), `${p} would answer 404 while the worker installs`);
     assert.ok([p, `${p}.html`, `${p}index.html`].some((f) => fs.statSync(root + f, { throwIfNoEntry: false })?.isFile()), `${p} has no file`);
   }
   for (const [page, file] of [['/', 'index.html'], ['/the-secret', 'the-secret.html']]) {
