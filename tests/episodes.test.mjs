@@ -159,6 +159,71 @@ test('each reader gets their own recording; before the English one exists, both 
     ['README.md', /廣東話同英文錄音/], ['the-secret.html', /in Cantonese and English: ask/]]) assert.match(read(f, s.dir), want);
 });
 
+test('--dry names what is missing and calls nothing', (t) => {
+  const s = studio();
+  t.after(() => fs.rmSync(s.dir, { recursive: true }));
+  const r = s.voice('--dry', '--lang', 'zh', '--lang', 'en');
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.stdout.match(/would voice \d+ characters/g).length, 10);
+  for (const f of ['calls.jsonl', 'work', 'audio']) assert.ok(!fs.existsSync(path.join(s.dir, f)), f);
+});
+
+test('a connector that fails or answers without audio publishes nothing and can be tried again', (t) => {
+  for (const [mutate, why] of [
+    ["sys.exit('connector down')", /mmx-api exit 1: connector down/],
+    ["print(json.dumps({'base_resp': {'status_code': 1008, 'status_msg': 'no balance'}})); sys.exit()", /no audio from MiniMax: .*no balance/],
+  ]) {
+    const s = studio(mutate);
+    t.after(() => fs.rmSync(s.dir, { recursive: true }));
+    const r = s.voice('--only', '6');
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, why);
+    for (const f of ['work', 'audio', EDITIONS.zh.timing]) assert.ok(!fs.existsSync(path.join(s.dir, f)), f);
+    s.voice('--only', '6');
+    assert.equal(s.calls().length, 2, 'a failed call is not kept as if it were a take');
+  }
+});
+
+test('a paid take whose word times did not download is finished on the next run, not bought again', (t) => {
+  const s = studio("import atexit; atexit.register(lambda: (d / 'sub.json').rename(d / 'late.json'))");
+  t.after(() => fs.rmSync(s.dir, { recursive: true }));
+  assert.equal(s.voice('--only', '6').status, 1);
+  assert.ok(!fs.existsSync(path.join(s.dir, EDITIONS.zh.file(6))));
+  fs.renameSync(path.join(s.dir, 'late.json'), path.join(s.dir, 'sub.json'));
+  const r = s.voice('--only', '6');
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(s.calls().length, 1);
+  assert.ok(fs.existsSync(path.join(s.dir, EDITIONS.zh.file(6))));
+});
+
+test('word times that run backwards are refused', () => {
+  const check = (words) => py(root, ['-c', `import sys; sys.path.insert(0, 'scripts'); from voice import check_words; check_words(${JSON.stringify(words)}, 'a b')`]);
+  assert.equal(check([['a', 0, 200], ['b', 200, 400]]).status, 0);
+  for (const words of [[['a', 500, 600], ['b', 100, 200]], [['a', 0, 200], ['b', 300, 250]]]) assert.match(check(words).stderr, /word times go backwards at 'b'/);
+});
+
+test('the build refuses a swapped recording, and --check reports a hand edit without touching it', (t) => {
+  const s = studio();
+  t.after(() => fs.rmSync(s.dir, { recursive: true }));
+  const build = (...a) => py(s.dir, ['scripts/build.py', ...a]);
+  const readme = path.join(s.dir, 'README.en.md'), good = fs.readFileSync(readme, 'utf8');
+  const edited = good.replace(/^Status: .*$/m, 'Status: all done.');
+  assert.notEqual(edited, good);
+  fs.writeFileSync(readme, edited);
+  const r = build('--check');
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /out of date: README\.en\.md/);
+  assert.equal(fs.readFileSync(readme, 'utf8'), edited);
+  assert.equal(build().status, 0);
+  assert.equal(fs.readFileSync(readme, 'utf8'), good);
+
+  assert.equal(s.voice('--only', '6').status, 0);
+  fs.writeFileSync(path.join(s.dir, EDITIONS.zh.file(6)), 'another take');
+  const swapped = build();
+  assert.equal(swapped.status, 1);
+  assert.match(swapped.stderr, /is not the recording the word times belong to/);
+});
+
 test('player: a link to a moment is read, and the word under the voice is found', () => {
   const w = { URL }; w.window = w;
   vm.runInNewContext(read('player.js'), w);

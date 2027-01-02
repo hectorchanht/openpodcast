@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -52,14 +53,39 @@ test('title, description and share cards are present and agree', () => {
   assert.equal(`${meta('og:image:width')}x${meta('og:image:height')}`, pngSize('og.png'));
 });
 
-test('every same-site file the page or the manifest asks for is published', () => {
-  const asked = [
-    ...['link', 'a'].flatMap((t) => tags(markup, t).map((a) => a.href)),
-    ...['img', 'script'].flatMap((t) => tags(html, t).map((a) => a.src)),
-    ...manifest.icons.map((i) => i.src), manifest.start_url, meta('og:image'),
-  ].filter(Boolean).map((u) => new URL(u, HOME)).filter((u) => u.origin + '/' === HOME).map((u) => u.pathname);
-  assert.ok(asked.includes('/site.webmanifest') && asked.includes('/icon-192.png'));
-  for (const p of asked) assert.ok(published.includes(p), `${p} would answer 404: not on the allowlist`);
+// Paths on this site that a page links to or loads.
+const sameSite = (urls) => urls.filter(Boolean).map((u) => new URL(u, HOME)).filter((u) => u.origin + '/' === HOME).map((u) => u.pathname);
+const askedBy = (doc) => sameSite([
+  ...['link', 'a'].flatMap((t) => tags(doc, t).map((a) => a.href)),
+  ...['img', 'script', 'audio'].flatMap((t) => tags(doc, t).map((a) => a.src)),
+  ...tags(doc, 'meta').filter((m) => /^(og|twitter):image$/.test(m.property || m.name)).map((m) => m.content),
+]);
+
+test('every same-site file the pages or the manifest ask for is published', () => {
+  const home = [...askedBy(html), ...sameSite([...manifest.icons.map((i) => i.src), manifest.start_url])];
+  const secret = askedBy(read('the-secret.html'));
+  assert.ok(home.includes('/site.webmanifest') && home.includes('/icon-192.png'));
+  assert.ok(secret.includes('/player.js') && secret.includes('/og-the-secret.png'));
+  for (const p of [...home, ...secret]) assert.ok(published.includes(p), `${p} would answer 404: not on the allowlist`);
+});
+
+test('offline: every saved file is published and real, and both pages have their own scripts saved', () => {
+  const imported = [], w = { importScripts: (u) => imported.push(u) };
+  w.self = w;
+  vm.runInNewContext(read('sw.js'), w);
+  assert.deepEqual(imported, ['https://dawnstudio.app/lib/dawn-offline/v1/dawn-offline-sw.js']);
+  const saved = [...w.DAWN_OFFLINE];
+  for (const p of saved.filter((u) => u.startsWith('/'))) {
+    assert.ok(published.includes(p), `${p} would answer 404 while the worker installs`);
+    assert.ok([p, `${p}.html`, `${p}index.html`].some((f) => fs.statSync(root + f, { throwIfNoEntry: false })?.isFile()), `${p} has no file`);
+  }
+  for (const [page, file] of [['/', 'index.html'], ['/the-secret', 'the-secret.html']]) {
+    assert.ok(saved.includes(page), page);
+    const own = tags(read(file), 'script').map((a) => a.src).filter((u) => u?.startsWith('/'));
+    assert.ok(own.includes('/lang.js'), file);
+    for (const p of own) assert.ok(saved.includes(p), `${file} needs ${p} offline`);
+    assert.ok(tags(read(file), 'script').some((a) => a.src === 'https://dawnstudio.app/lib/dawn-offline/v1/dawn-offline.js'), `${file} registers the worker`);
+  }
 });
 
 test('icons have the pixel size they declare', () => {
